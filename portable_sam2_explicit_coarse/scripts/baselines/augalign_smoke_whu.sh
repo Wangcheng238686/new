@@ -38,10 +38,11 @@ case "$ARM" in
     ;;
   rs4d)
     cd /home/wangcheng/project/RS4D
+    # RS4D 为 EpochBasedTrainLoop(800ep)——smoke 用 max_epochs=1（max_iters 会被忽略导致跑满）
     CUDA_VISIBLE_DEVICES=$GPU PYTHONPATH=/home/wangcheng/project/RS4D $PY_CVT2 tools/train.py \
       configs/rs4d/rs4d_bbox-whu-1024_augalign.py \
       --work-dir /tmp/augalign_smoke/rs4d --cfg-options \
-      train_cfg.max_iters=60 val_interval=9999 val_begin=9999 \
+      train_cfg.max_epochs=1 val_interval=9999 val_begin=9999 \
       default_hooks.checkpoint.interval=9999 default_hooks.logger.interval=10 \
       train_dataloader.num_workers=4 > "$LOG" 2>&1
     ;;
