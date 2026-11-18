@@ -84,7 +84,7 @@ def build_dataset_classes():
 def build_trainer_class():
     from ultralytics.models.yolo.segment.train import SegmentationTrainer
     from ultralytics.utils import colorstr
-    from ultralytics.utils.torch_utils import de_parallel
+    from ultralytics.utils.torch_utils import unwrap_model
 
     AugAlignYOLODataset = build_dataset_classes()
 
@@ -92,7 +92,7 @@ def build_trainer_class():
         """build_dataset 换 AugAlignYOLODataset，其余逐键继承官方 SegmentationTrainer。"""
 
         def build_dataset(self, img_path, mode='train', batch=None):
-            gs = max(int(de_parallel(self.model).stride.max()), 32)
+            gs = max(int(unwrap_model(self.model).stride.max()), 32)
             return AugAlignYOLODataset(
                 img_path=img_path,
                 imgsz=self.args.imgsz,

@@ -22,12 +22,14 @@ PY_MDINO=/data2/wangcheng/envs/mdino/bin/python
 
 case "$ARM" in
   maskrcnn|msrcnn|htc|m2f|rtmdet)
-    CFG_MAP=( [maskrcnn]=mask-rcnn_r50_fpn_1x_whu1024_augalign
-              [msrcnn]=ms-rcnn_r50-caffe_fpn_1x_whu1024_augalign
-              [htc]=htc-without-semantic_r50_fpn_1x_whu1024_augalign
-              [m2f]=mask2former_r50_whu1024_augalign
-              [rtmdet]=rtmdet-ins_s_300e_whu1024_augalign )
-    CFG="configs/whu1024/${CFG_MAP[$ARM]}.py"
+    case "$ARM" in
+      maskrcnn) CFG_NAME=mask-rcnn_r50_fpn_1x_whu1024_augalign;;
+      msrcnn)   CFG_NAME=ms-rcnn_r50-caffe_fpn_1x_whu1024_augalign;;
+      htc)      CFG_NAME=htc-without-semantic_r50_fpn_1x_whu1024_augalign;;
+      m2f)      CFG_NAME=mask2former_r50_whu1024_augalign;;
+      rtmdet)   CFG_NAME=rtmdet-ins_s_300e_whu1024_augalign;;
+    esac
+    CFG="configs/whu1024/${CFG_NAME}.py"
     cd /home/wangcheng/project/mmdetection
     if [ "$ARM" = m2f ]; then EXTRA="train_cfg.max_iters=60 param_scheduler.0.end=60"; else EXTRA="train_cfg.max_epochs=1"; fi
     CUDA_VISIBLE_DEVICES=$GPU $PY_CVT2 tools/train.py "$CFG" \
@@ -47,9 +49,10 @@ case "$ARM" in
       train_dataloader.num_workers=4 > "$LOG" 2>&1
     ;;
   catnet)
-    cd /home/wangcheng/project/CATNet
-    CUDA_VISIBLE_DEVICES=$GPU $PY_CVT2 tools/train.py \
-      configs/whu/cat_mask_rcnn_r50_3x_whu1024_augalign.py \
+    # CATNet 为插件仓(无自带 train.py)，原 campaign 入口= site-packages mmdet 的 .mim tools
+    CUDA_VISIBLE_DEVICES=$GPU PYTHONPATH=/home/wangcheng/project/CATNet $PY_CVT2 \
+      /data2/wangcheng/envs/cvt2/lib/python3.9/site-packages/mmdet/.mim/tools/train.py \
+      /home/wangcheng/project/CATNet/configs/whu/cat_mask_rcnn_r50_3x_whu1024_augalign.py \
       --work-dir /tmp/augalign_smoke/catnet --cfg-options \
       train_cfg.max_epochs=1 val_interval=9999 val_begin=9999 \
       default_hooks.checkpoint.interval=9999 default_hooks.logger.interval=10 \
