@@ -103,3 +103,15 @@ Ours 的 A 系五元组（fast150 实跑版本，git 20505d8 验证链 + 用户�
 
 G1 复核记录落盘 `docs/reviews/augalign_whu_<method>_20261118.md`；G2 smoke 日志落
 `logs/baselines/augalign_smoke_<method>_*.log`；结论 MD 于全量判读后另立；本预注册先行 commit（先于任何对齐编码）。
+
+## v1.5 勘误补登（2026-11-18，G1 复核建议 S1/S2 采纳）
+
+detectron2 系三臂（CondInst/SOLOv2/MaskDINO）存在两处已证实的框架级偏差，正式登记：
+
+1. **掩码退化缺失**：d2 标注以 polygon 几何变换级联，无 Ours 的掩码 NEAREST 往返量化
+   （坐标净恒等已实证，误差上界不超过 Ours 自身的 NEAREST 往返）；
+2. **插值核差异**：d2 图像重采样用 PIL BILINEAR，Ours/mmcv 系用 cv2 INTER_LINEAR——
+   同为双线性核，边界处理有核级别差异，属框架惯例非语义偏离。
+
+以上两条不构成契约违反（契约 C4 的本质=重采样往返退化+坐标恒等），但论文/复核
+引用时应知悉。来源：augalign_whu_condinst_20261118.md §S1/S2。
