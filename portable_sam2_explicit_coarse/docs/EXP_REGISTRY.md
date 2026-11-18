@@ -13,3 +13,15 @@
 | EXP-0052 | NWPU 论文消融表 B 行重跑（无尾，镜像论文消融结构；用户勘误确认论文四行皆无尾）：config=论文行+路径本机化，指纹==论文行（c36f50127372），build 无尾形态过；matrix300 冻结合同；P+B+M 行由 EXP-0050 兼任 | 见 tag exp/EXP-0052 | 2026-11-16 | queued-prepared：串行链 0047→0050→本臂 |
 | EXP-0053 | NWPU 论文消融表 P+B 行重跑（无尾，镜像论文消融结构；用户勘误确认论文四行皆无尾）：config=论文行+路径本机化，指纹==论文行（78b62b403496），build 无尾形态过；matrix300 冻结合同；P+B+M 行由 EXP-0050 兼任 | 见 tag exp/EXP-0053 | 2026-11-16 | queued-prepared：串行链 0047→0050→本臂 |
 | (临时)AUGALIGN-WHU-20261118 | WHU-1024 对比算法增强对齐家族：**v2.0 契约=纯双翻转(hflip0.5+vflip0.5，用户决策移除多尺度)**，唯一变量=训练增强；预注册 docs/evidence/whu1024_baseline_aug_alignment_prereg_20261118.md（v1.0→v2.0 全程留痕）；12 臂对齐实现+七仓提交；G1 复核 12/12 PASS（v1.x 全过+rsiisn B1/B2 修复复审+v2.0 变更逐臂复审，报告 docs/reviews/augalign_whu_*_20261118.md）；G2 smoke 12/12 过（exit0+无NaN+采集器五档/单值分布实证；maskrcnn 首跑 NaN 同迭代不复现定性孤立随机事件列入监控）；EXP-ID 待全量发射时另发 | 待全量时 | 2026-11-18 | G1+G2 全过，等待用户 G3 预算批准；前置清单：RS4D 两历史补丁入库(干净checkout不可解析)/AdelaiDet whu_builtin.py 入库/MaskDINO 发射须 --accum 8/各仓遗留未提交补丁固化 |
+| EXP-0054 | AUGALIGN-WHU maskrcnn 全量(v2.0 纯双翻转) | mmdetection@95c5d9d | 2026-11-19 | running |
+| EXP-0055 | AUGALIGN-WHU rsiisn 全量(v2.0) | RSIISN@0fd21c5 | 2026-11-19 | running |
+| EXP-0056 | AUGALIGN-WHU yolo11s-seg 全量(v2.0) | new@640c17ea | 2026-11-19 | running |
+| EXP-0057 | AUGALIGN-WHU catnet 全量(v2.0) | CATNet@b4cd5e5 | 2026-11-19 | running |
+| EXP-0058 | AUGALIGN-WHU msrcnn 全量(v2.0) | mmdetection@95c5d9d | 2026-11-19 | queued(车道GPU0) |
+| EXP-0059 | AUGALIGN-WHU htc 全量(v2.0) | mmdetection@95c5d9d | 2026-11-19 | queued(车道GPU1) |
+| EXP-0060 | AUGALIGN-WHU condinst 全量(v2.0) | AdelaiDet@692c5a6 | 2026-11-19 | queued(等卡) |
+| EXP-0061 | AUGALIGN-WHU solov2 全量(v2.0) | AdelaiDet@692c5a6 | 2026-11-19 | queued(等卡) |
+| EXP-0062 | AUGALIGN-WHU rtmdet 全量(v2.0) | mmdetection@95c5d9d | 2026-11-19 | queued(等卡) |
+| EXP-0063 | AUGALIGN-WHU m2f 全量(v2.0) | mmdetection@95c5d9d | 2026-11-19 | queued(等卡) |
+| EXP-0064 | AUGALIGN-WHU rs4d 全量(v2.0) | RS4D@bac79c8 | 2026-11-19 | queued(等卡) |
+| EXP-0065 | AUGALIGN-WHU maskdino 全量(v2.0,--accum8) | MaskDINO@06109da | 2026-11-19 | queued(等卡) |
