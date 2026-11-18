@@ -294,11 +294,18 @@ def main():
             random_erasing_scale=(0.02, 0.15),
             random_erasing_ratio=(0.3, 3.3),
             # Multi-scale jitter resizes BEFORE the fixed resize back to
-            # image_size: the network (and frozen SAM2) always receives its
-            # native 1024x1024 input; only object scale varies. Kept off by
-            # default — random_erasing stays disabled because it erases image
-            # pixels without updating GT masks (label corruption for
-            # instance segmentation).
+            # image_size. Coordinate-wise this is an IDENTITY transform: the
+            # uniform keep-ratio factor is exactly undone by the per-axis
+            # fixed resize, so object pixel size on the 1024 canvas NEVER
+            # varies (verified 2026-11-18, synthetic scale-ratio test == 1.0).
+            # The real net effect is random RESOLUTION degradation: 896/960
+            # = genuine low-pass (downsample->upsample), 1088/1152 = mild
+            # smoothing, 1024 = no-op shortcut; plus sub-pixel rounding and
+            # NEAREST mask discretization noise. Full record:
+            # docs/aug_multiscale_identity_finding.md.
+            # random_erasing stays disabled because it erases image pixels
+            # without updating GT masks (label corruption for instance
+            # segmentation).
             multi_scale_resize_prob=train_ms_resize_prob,
             multi_scale_mode=train_ms_mode,
             multi_scale_img_scale=train_ms_img_scale,
