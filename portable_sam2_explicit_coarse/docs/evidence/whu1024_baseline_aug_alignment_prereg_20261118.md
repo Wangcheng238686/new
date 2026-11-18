@@ -151,3 +151,40 @@ v2.0 不含此项。该不对称的有界性：仅插值退化、无坐标效应
 v2.0 属审后契约变更：12 臂 config 全部改动 → 按族分 4 个独立复审代理逐臂出
 VERDICT（v1.x G1 结论对 C4 部分作废，C1/C2/C3/C5/C6 部分沿用）→ 复审过后
 重发 G2 smoke（旧契约 smoke 已终止作废）。
+
+---
+
+# NWPU 扩展附则（v2.1，2026-11-19）
+
+## 范围与协议
+
+同一 v2.0 契约（纯双翻转）扩展到 NWPU VHR-10（520 train / 130 val 兼任 test 终评，
+10 类，评测同原 campaign）。12 臂与 WHU 一一对应。
+
+## resize 约定（NWPU 特有决策）
+
+NWPU 图非原生方形。对齐采用**最严格单变量口径——原管线 resize 约定逐字保留，
+仅把增强项换成 hflip+vflip 0.5**：
+
+| 臂 | 对齐管线 resize | 依据 |
+|---|---|---|
+| maskrcnn/msrcnn/htc | Resize(1333,800,keep_ratio) 原样 | 原 run 同款（变长输入，mmdet 批内 pad） |
+| catnet | Resize(1024,1024,keep_ratio) 原样 | 原 run 同款 |
+| rsiisn | 单值 (1200,800) keep_ratio | 原多尺度五档的主档=test 管线同款（多尺度属 C5 禁项须替换） |
+| m2f/rs4d | 固定 (1024,1024) keep_ratio=False | 原 LSJ 名义分辨率 1024（与 WHU 对齐臂同款） |
+| rtmdet | 固定 (640,640) keep_ratio=False + Pad | 方法原生 640（与 WHU 对齐臂同款；无 resize 会让 NWPU 大图溢出 Pad） |
+| condinst/solov2 | RSE shortest 800 / max 1333 | 原 640-800 choice 主档=上限（无损取向）；mapper 参数化 AUGALIGN_MIN/MAX_SIZE（默认 1024=WHU 回归不变） |
+| maskdino | RSE 回缩 1024 | 原 LSJ 名义分辨率（与 WHU 对齐臂同款） |
+| yolo11 | LetterBox(640) | 原 run imgsz=640 同款 |
+
+## 实现载体
+
+各仓 `configs/nwpu(or NWPU)/` 下 `*_augalign.*`（+ AdelaiDet mapper 参数化，
+默认值保持 WHU 行为逐位不变；YOLO 脚本加 `--dataset nwpu` 开关）。
+发射入口沿用 WHU 全量驱动同款（MaskDINO 走 train_nwpu.py --accum 8，
+NWPUTrainer 继承 train_net 的 mapper elif 链）。
+
+## 治理流程
+
+同 v2.0：逐族独立复审（含 mapper 参数化的 WHU 回归验证）→ smoke → EXP-ID 发号发射。
+残留不对称条款（Ours 含插值退化抖动）同样适用于 NWPU（NWPU Ours=A 系五元组）。

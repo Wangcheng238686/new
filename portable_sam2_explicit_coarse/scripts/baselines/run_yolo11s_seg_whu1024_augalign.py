@@ -21,10 +21,17 @@ import copy
 
 import numpy as np
 
-DATA_YAML = '/data1/wangcheng/dataset/WHU/yolo_seg/data.yaml'
+DATA = {
+    'whu': dict(
+        data_yaml='/data1/wangcheng/dataset/WHU/yolo_seg/data.yaml',
+        project='/data1/wangcheng/checkpoint/whu1024_baselines/augalign/yolo11seg',
+        name='yolo11s_seg_whu1024_augalign'),
+    'nwpu': dict(
+        data_yaml='/data1/wangcheng/dataset/NWPU VHR-10 dataset/yolo_seg/data.yaml',
+        project='/data1/wangcheng/checkpoint/nwpu_vhr10_baselines/augalign/yolo11seg',
+        name='yolo11s_seg_nwpu_augalign'),
+}
 WEIGHTS = '/home/wangcheng/project/new/yolo11s-seg.pt'
-PROJECT = '/data1/wangcheng/checkpoint/whu1024_baselines/augalign/yolo11seg'
-NAME = 'yolo11s_seg_whu1024_augalign'
 CANVAS = 640
 
 
@@ -114,19 +121,20 @@ def build_trainer_class():
     return AugAlignSegTrainer
 
 
-def run_train(smoke, device):
+def run_train(smoke, device, dataset='whu'):
     from ultralytics import YOLO
     trainer_cls = build_trainer_class()
+    cfg_d = DATA[dataset]
     model = YOLO(WEIGHTS)
     model.train(
-        data=DATA_YAML,
+        data=cfg_d['data_yaml'],
         epochs=2 if smoke else 100,
         batch=16,
         imgsz=CANVAS,
         seed=0,
         device=device,
-        project=PROJECT,
-        name=NAME + ('_smoke' if smoke else ''),
+        project=cfg_d['project'],
+        name=cfg_d['name'] + ('_smoke' if smoke else ''),
         exist_ok=True,
         trainer=trainer_cls,
         # C5 禁用清单：ultralytics 自有增强全部关闭（翻转由 AugAlignFlips 实现）
@@ -179,8 +187,9 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--mode', choices=['train', 'smoke', 'verify-aug'], default='verify-aug')
     ap.add_argument('--device', default='0')
+    ap.add_argument('--dataset', choices=['whu', 'nwpu'], default='whu')
     args = ap.parse_args()
     if args.mode == 'verify-aug':
         run_verify_aug()
     else:
-        run_train(smoke=args.mode == 'smoke', device=args.device)
+        run_train(smoke=args.mode == 'smoke', device=args.device, dataset=args.dataset)
