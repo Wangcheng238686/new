@@ -1,0 +1,98 @@
+# WHU-1024 对比算法数据增强对齐：预注册协议（AUGALIGN-WHU-20261118 家族）
+
+> 临时编号：AUGALIGN-WHU-20261118（治理规范：EXP-ID 留待全量发射时发放）
+> 立项日期：2026-11-18　立项人：ZCode（machine2）
+> 用户指令原文："将这个对比算法对齐我们的数据增强，按照我们的治理规范实施，各算法对齐后独立子代理审核通过，然后再smoke"
+
+## 1. 背景与目的
+
+现行对比表口径为"各方法按其原论文配方增强"（WHU1024_EXPERIMENT_TRACKING.md 总览），增强强度横跨 4 个档位
+（轻档 1x 翻转 → 重档 LSJ/mosaic），存在增强强度混杂。本家族将全部对比算法的训练增强统一对齐到
+Ours 的 A 系五元组（fast150 实跑版本，git 20505d8 验证链 + 用户与当时负责 agent 确认的实录截图），
+以隔离"架构差异"与"增强配方差异"。**唯一变量 = 训练增强；其余协议逐键不变。**
+
+## 2. 治理路由判定
+
+本家族不动 Ours 模型，属**外部基线协议对齐族**（既非模块叠加型亦非基座动力学型）。
+路由映射：探针级 → 实现复核门 G1（独立子代理）；筛查级 → smoke 门 G2；全量级 → 预算门 G3（用户批准 + EXP-ID）。
+本次指令范围 = G1 + G2；全量发射不在本指令内，逐臂另行申请预算。
+
+## 3. 增强契约（对齐目标，逐字规格）
+
+输入为 WHU-1024 原生方形图（1024×1024）。
+
+| 条款 | 规格 |
+|---|---|
+| C1 画布 | 网络输入恒为 1024×1024 |
+| C2 水平翻转 | p=0.5，独立 |
+| C3 垂直翻转 | p=0.5，独立 |
+| C4 尺度抖动 | p=0.5 触发；触发后从 {896², 960², 1024², 1088², 1152²} 均匀抽一档，keep_ratio 缩放（图像 INTER_LINEAR、掩码 NEAREST、框线性）；随后**无条件** Resize 回 1024×1024。等效尺度因子分布：1.0→0.6、0.875/0.9375/1.0625/1.125→各 0.1 |
+| C5 禁用清单 | 光度/HSV/颜色、随机裁剪、mosaic、mixup、copy-paste、erasing、旋转、平移、剪切、透视、BGR、autoaugment/RandAugment |
+| C6 顺序 | 抖动 → 回缩画布 → hflip → vflip（翻转与缩放可交换，保持与 Ours 实现同序） |
+
+各方法自有的归一化/Pad/stride 对齐属方法本身，不在对齐范围。
+
+## 4. 覆盖范围（12 入 / 2 出）
+
+| # | 方法 | 框架栈 | 原 config（不动，保持出处） | 对齐 config（新建） |
+|---|---|---|---|---|
+| 1 | Mask R-CNN | mmdet3 | `mmdetection/configs/whu1024/mask-rcnn_r50_fpn_1x_whu1024.py` | `*_augalign.py` 同目录 |
+| 2 | MS R-CNN | mmdet3 | `.../ms-rcnn_r50-caffe_fpn_1x_whu1024.py` | 同上 |
+| 3 | HTC (w/o sem) | mmdet3 | `.../htc-without-semantic_r50_fpn_1x_whu1024.py` | 同上 |
+| 4 | Mask2Former | mmdet3 | `.../mask2former_r50_whu1024.py` | 同上 |
+| 5 | RTMDet-Ins-S | mmdet3 | `.../rtmdet-ins_s_300e_whu1024.py` | 同上 |
+| 6 | RS4D-box | mmdet3(RS4D fork) | `RS4D/configs/rs4d/rs4d_bbox-whu-1024.py` | 同目录 `*_augalign.py` |
+| 7 | CATNet | mmdet2 | `CATNet/configs/whu/cat_mask_rcnn_r50_3x_whu1024.py` | 同上 + 仓内小变换模块 |
+| 8 | RSIISN | mmdet2.23 | `RSIISN/configs/whu1024/rsiisn_cascade_swinT_whu1024.py` | 同上 |
+| 9 | CondInst | detectron2 | `AdelaiDet/configs/WHU/condinst_MS_R_50_1x_whu1024.yaml` | `*_augalign.yaml` |
+| 10 | SOLOv2 | detectron2 | `AdelaiDet/configs/WHU/solov2_R50_1x_whu1024.yaml` | 同上 |
+| 11 | MaskDINO | detectron2 | `MaskDINO/configs/whu/maskdino_R50_whu1024.yaml` | 同上 |
+| 12 | YOLO11s-seg | ultralytics | （脚本式，原脚本已删，配方=tracking 实录） | 新建对齐 run 脚本 |
+
+排除：SCNet（三次复现失败史，本环境无法稳定运行）；RSPrompter（无完整基线 run，非对比表成员）。
+
+## 5. 不变项协议（复核重点）
+
+- 数据划分 2943/627/2220、COCO 评测（maxDets=100、IoU 0.50:0.95、无 TTA、test 仅终评）；
+- **选模机制与各方法原 run 完全一致**（mmengine save_best=coco/segm_mAP；d2 系原机制；YOLO fitness best.pt）；
+- 优化器/调度/训练长度/预训练起点/batch×累积：原 config 逐键不变；
+- **原 config 一律不修改**（已发布数字的出处保全），对齐版全部为新增文件。
+
+## 6. 预注册四要素
+
+1. **主指标**：test bbox mAP；**伴随指标**：test segm mAP（双指标齐报，禁单指标报喜）+ val best epoch 轨迹。
+2. **选择口径**：与各方法原 run 相同（见 §5），不因对齐而改选模。
+3. **显著性方法**：逐方法 paired delta（对齐版 − 原版，双指标）；涉及排序变动结论时要求双指标同向；
+   不做 bootstrap 上的选择性报喜；Ours 行数字不变（对照锚）。
+4. **判定门**：
+   - G1 复核门（每臂）：独立子代理审"增强语义等价 + 其余键集 diff 恰为预期 + 无行为副作用"，VERDICT: PASS 落盘 `docs/reviews/`；
+   - G2 smoke 门（每臂）：短训实证——增强实际触发（尺度分布 dump 或增强样本落盘）+ 损失有限 + exit 0；
+   - G3 全量门：用户逐臂/逐批复预算批准 → EXP-ID 发号 → 代码 commit + tag → 全臂 harness。
+
+## 7. 实现方案（按框架）
+
+- **mmdet3 ×6（#1-6）**：纯 config，无自定义代码：
+  `RandomApply(prob=0.5, [RandomChoiceResize(scales=五档, keep_ratio=True)])` →
+  `Resize(scale=(1024,1024), keep_ratio=False)` → `RandomFlip(prob=0.5, direction='horizontal')` →
+  `RandomFlip(prob=0.5, direction='vertical')`；删除原管线中全部增强项（含各自 Resize/LSJ/mosaic/HSV/crop）。
+- **mmdet2 ×2（#7-8）**：各仓新增一个小变换模块（`AugAlignScaleJitter`，内部两段委托 mmdet2 `Resize`
+  以继承全部 key 处理），config 引用之；翻转用原生 `RandomFlip(direction=...)`。
+- **detectron2 ×3（#9-11）**：`INPUT.AUG`（或各 mapper 等价入口）设
+  `RandomApply([ResizeShortestEdge(choice, [896..1152], max=1152)], 0.5)` → `ResizeShortestEdge([1024], 1024)` →
+  `RandomFlip(0.5, horizontal)` → `RandomFlip(0.5, vertical)`；方形原生图上 keep_ratio 缩放=精确。
+- **ultralytics ×1（#12）**：参数式 `fliplr=0.5, flipud=0.5, scale=0.125, imgsz=1024`，其余增强参数全 0、
+  `multi_scale=False`。**已知近似两处（风险登记）**：尺度抖动为连续 ±12.5% 而非离散五档；恒触发而非 p=0.5。
+  G1 复核时给出等效性论证，不通过则改自定义增强实现。
+
+## 8. 风险登记
+
+- d2 系各 mapper 是否尊重 `INPUT.AUG` 列表需逐个确认（AdelaiDet/MaskDINO 均有自定义 mapper）；
+- ultralytics 两处近似（§7）可能需升级为自定义实现；
+- smoke 与共租 GPU 冲突：smoke 用空闲卡（当前 GPU1-3 空），分钟级占用；
+- mmdet2 两仓环境隔离（cvt2 vs mm2），变换模块需分别注册；
+- 训练长度不变意味着全量成本与原 campaign 同量级——G3 逐批复预算，不打包发射。
+
+## 9. 归档计划
+
+G1 复核记录落盘 `docs/reviews/augalign_whu_<method>_20261118.md`；G2 smoke 日志落
+`logs/baselines/augalign_smoke_<method>_*.log`；结论 MD 于全量判读后另立；本预注册先行 commit（先于任何对齐编码）。
