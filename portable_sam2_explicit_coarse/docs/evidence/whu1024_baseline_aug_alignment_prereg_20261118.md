@@ -81,9 +81,15 @@ Ours 的 A 系五元组（fast150 实跑版本，git 20505d8 验证链 + 用户�
 - **detectron2 ×3（#9-11）**：`INPUT.AUG`（或各 mapper 等价入口）设
   `RandomApply([ResizeShortestEdge(choice, [896..1152], max=1152)], 0.5)` → `ResizeShortestEdge([1024], 1024)` →
   `RandomFlip(0.5, horizontal)` → `RandomFlip(0.5, vertical)`；方形原生图上 keep_ratio 缩放=精确。
-- **ultralytics ×1（#12）**：参数式 `fliplr=0.5, flipud=0.5, scale=0.125, imgsz=1024`，其余增强参数全 0、
-  `multi_scale=False`。**已知近似两处（风险登记）**：尺度抖动为连续 ±12.5% 而非离散五档；恒触发而非 p=0.5。
-  G1 复核时给出等效性论证，不通过则改自定义增强实现。
+- **ultralytics ×1（#12）**：**v1.3 修订——放弃参数式近似，改为自定义注入实现精确语义**：
+  自定义 `AugAlignYOLODataset.build_transforms` 从零拼装（不走 v8_transforms）：
+  `AugAlignResampleJitter`（p=0.5，五档 ±12.5% 于 640 工作画布 {560,600,640,680,720}，
+  坐标恒等，图像双线性往返退化）→ `LetterBox(640)`（方图恒等）→ `AugAlignFlips`（h/v 独立 0.5）
+  → 原版 `Format`；trainer 逐键继承官方 SegmentationTrainer。YOLO 因加载阶段即缩放至
+  imgsz=640，抖动在 640 工作空间而非原生 1024 空间——与 mmdet3/d2 系"原生空间抖动后
+  缩至画布"的净退化语义等价（均为 ±12.5% 重采样往返，框架结构差异登记）。
+  脚本 `scripts/baselines/run_yolo11s_seg_whu1024_augalign.py`；原 run 口径不变
+  （100ep/bs16/imgsz640/seed0；原 mosaic/HSV/translate/erasing 等全关）。
 
 ## 8. 风险登记
 
