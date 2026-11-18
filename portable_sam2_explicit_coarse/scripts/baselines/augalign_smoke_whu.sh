@@ -55,9 +55,13 @@ case "$ARM" in
       train_dataloader.num_workers=4 > "$LOG" 2>&1
     ;;
   rsiisn)
-    cd /home/wangcheng/project/RSIISN
-    CUDA_VISIBLE_DEVICES=$GPU $PY_MM2 tools/train.py \
-      configs/whu1024/rsiisn_cascade_swinT_whu1024_augalign.py \
+    # 【B2 修复】RSIISN 仓无自己的 tools/；原 campaign 真实入口是 site-packages
+    # mmdet 的 .mim/tools/train.py（仓内代码经官方补丁替换 site-packages 源码生效）。
+    # 绝对路径 config，不依赖 cwd；config 内部 {{fileDirname}} 双层 dirname 自举
+    # 已在 cwd=/ 无 PYTHONPATH 下验证注册成功。
+    CUDA_VISIBLE_DEVICES=$GPU $PY_MM2 \
+      /data2/wangcheng/envs/mm2/lib/python3.9/site-packages/mmdet/.mim/tools/train.py \
+      /home/wangcheng/project/RSIISN/configs/whu1024/rsiisn_cascade_swinT_whu1024_augalign.py \
       --work-dir /tmp/augalign_smoke/rsiisn --no-validate --cfg-options \
       runner.max_epochs=1 checkpoint.interval=9999 log_config.interval=10 \
       data.workers_per_gpu=4 > "$LOG" 2>&1
