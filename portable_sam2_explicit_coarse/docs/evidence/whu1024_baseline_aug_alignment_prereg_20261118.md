@@ -42,7 +42,7 @@ Ours 的 A 系五元组（fast150 实跑版本，git 20505d8 验证链 + 用户�
 | 4 | Mask2Former | mmdet3 | `.../mask2former_r50_whu1024.py` | 同上 |
 | 5 | RTMDet-Ins-S | mmdet3 | `.../rtmdet-ins_s_300e_whu1024.py` | 同上 |
 | 6 | RS4D-box | mmdet3(RS4D fork) | `RS4D/configs/rs4d/rs4d_bbox-whu-1024.py` | 同目录 `*_augalign.py` |
-| 7 | CATNet | mmdet2 | `CATNet/configs/whu/cat_mask_rcnn_r50_3x_whu1024.py` | 同上 + 仓内小变换模块 |
+| 7 | CATNet | mmdet3(插件式, cvt2 site-packages mmdet3.3.0)【v1.4 勘误：初版误标 mmdet2；实为 mmengine 风格 config，纯 config 路线即可，无需自定义模块】 | `CATNet/configs/whu/cat_mask_rcnn_r50_3x_whu1024.py` | 同目录 `*_augalign.py` |
 | 8 | RSIISN | mmdet2.23 | `RSIISN/configs/whu1024/rsiisn_cascade_swinT_whu1024.py` | 同上 |
 | 9 | CondInst | detectron2 | `AdelaiDet/configs/WHU/condinst_MS_R_50_1x_whu1024.yaml` | `*_augalign.yaml` |
 | 10 | SOLOv2 | detectron2 | `AdelaiDet/configs/WHU/solov2_R50_1x_whu1024.yaml` | 同上 |
