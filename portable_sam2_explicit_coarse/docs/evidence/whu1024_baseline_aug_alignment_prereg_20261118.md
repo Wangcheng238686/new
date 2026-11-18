@@ -26,7 +26,7 @@ Ours 的 A 系五元组（fast150 实跑版本，git 20505d8 验证链 + 用户�
 | C1 画布 | 画布 = **各方法原 run 的输入分辨率**（多数 1024²；Mask R-CNN/MS R-CNN/HTC 为 800²；RTMDet-Ins-S 为 640²）。理由：分辨率属方法配方，强行统一 1024 会引入第二变量，违反"唯一变量=增强"的单变量纪律。【v1.1 修订，2026-11-18 实施前，先于任何对齐编码生效版】 |
 | C2 水平翻转 | p=0.5，独立 |
 | C3 垂直翻转 | p=0.5，独立 |
-| C4 尺度抖动 | p=0.5 触发；触发后从画布 C 的 {7C/8, 15C/16, C, 17C/16, 9C/8}（即 ±12.5% 五档：1024→{896..1152}，800→{700..900}，640→{560..720}）均匀抽一档，keep_ratio 缩放（图像 INTER_LINEAR、掩码 NEAREST、框线性）；随后**无条件** Resize 回 C×C。等效尺度因子分布：1.0→0.6、0.875/0.9375/1.0625/1.125→各 0.1（与 Ours 逐档一致） |
+| C4 重采样抖动（**真实语义，v1.2 修正**） | p=0.5 触发；触发后从原生空间的 {896², 960², 1024², 1088², 1152²} 均匀抽一档，keep_ratio 缩放（图像 INTER_LINEAR、掩码 NEAREST、框线性）；随后**无条件** Resize 到方法画布 C×C（1024/800/640）。**坐标净效应=恒等**（缩去又缩回）；真实作用=插值退化（分辨率抖动：降档丢高频、升档柔化、掩码 NEAREST 往返量化边界）。合成样本实证（3000 次）：净尺度比恒 1.0、hflip 0.494/vflip 0.506。Ours 实现代码（whu_instance_dataset.py@20505d8 L327-351：jitter 后按倒数因子回缩）与此逐位一致——**v1.0/v1.1 的"等效尺度因子≠1"表述作废**，wrapper 注释"only object scale varies"与实现不符，以实现为准。 |
 | C5 禁用清单 | 光度/HSV/颜色、随机裁剪、mosaic、mixup、copy-paste、erasing、旋转、平移、剪切、透视、BGR、autoaugment/RandAugment |
 | C6 顺序 | 抖动 → 回缩画布 → hflip → vflip（翻转与缩放可交换，保持与 Ours 实现同序） |
 
@@ -71,10 +71,11 @@ Ours 的 A 系五元组（fast150 实跑版本，git 20505d8 验证链 + 用户�
 
 ## 7. 实现方案（按框架）
 
-- **mmdet3 ×6（#1-6）**：纯 config，无自定义代码：
-  `RandomApply(prob=0.5, [RandomChoiceResize(scales=五档, keep_ratio=True)])` →
-  `Resize(scale=(1024,1024), keep_ratio=False)` → `RandomFlip(prob=0.5, direction='horizontal')` →
+- **mmdet3 ×6（#1-6）**：纯 config，无自定义代码，统一增强块（12 臂同构，jitter 在原生 1024 空间，仅末位画布随方法）：
+  `RandomApply(prob=0.5, [RandomChoiceResize(scales=[(896,896)..(1152,1152)], keep_ratio=True)])` →
+  `Resize(scale=(C,C), keep_ratio=False)`（C=1024/800/640 按方法） → `RandomFlip(prob=0.5, direction='horizontal')` →
   `RandomFlip(prob=0.5, direction='vertical')`；删除原管线中全部增强项（含各自 Resize/LSJ/mosaic/HSV/crop）。
+  C=1024 时与 Ours 实现逐位对应（合成测试已证）。
 - **mmdet2 ×2（#7-8）**：各仓新增一个小变换模块（`AugAlignScaleJitter`，内部两段委托 mmdet2 `Resize`
   以继承全部 key 处理），config 引用之；翻转用原生 `RandomFlip(direction=...)`。
 - **detectron2 ×3（#9-11）**：`INPUT.AUG`（或各 mapper 等价入口）设
