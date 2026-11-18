@@ -55,11 +55,10 @@ def evidence(repo, cfg_path, canvas, n):
         if sf is not None:
             scales[round(float(sf[0]), 3)] += 1
     print(f'  画布分布: {dict(shapes)} (期望恒 {canvas})')
-    print(f'  scale_factor 直方: {dict(sorted(scales.items()))}')
-    print(f'  恒等档占比 ~{scales[max(scales, key=scales.get)]/n:.3f} (期望≈0.6)')
+    print(f'  scale_factor 直方: {dict(sorted(scales.items()))} (v2.0 期望单值恒定)')
     ok_shape = set(shapes) == {canvas}
-    ok_ident = scales[max(scales, key=scales.get)] / n > 0.5
-    print(f'  判定: 画布恒定={ok_shape} 恒等档主导={ok_ident}')
+    ok_ident = len(scales) == 1  # v2.0: 无抖动 → 恒定单值
+    print(f'  判定: 画布恒定={ok_shape} scale_factor恒定={ok_ident}')
     return ok_shape and ok_ident
 
 

@@ -33,9 +33,8 @@ def main():
             scales[round(float(sf[0]), 3)] += 1
     print(f'画布分布: {dict(shapes)} (期望恒 (800, 800))')
     print(f'scale_factor 直方: {dict(sorted(scales.items()))}')
-    ident = scales[max(scales, key=scales.get)] / args.n
-    print(f'恒等档占比 ~{ident:.3f} (期望≈0.6)')
-    ok = set(shapes) == {(800, 800)} and ident > 0.5
+    print(f'v2.0 期望 scale_factor 单值恒定')
+    ok = set(shapes) == {(800, 800)} and len(scales) == 1
     print('判定:', 'OK' if ok else 'FAILED')
     raise SystemExit(0 if ok else 1)
 

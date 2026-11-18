@@ -2,10 +2,9 @@
 """AUGALIGN-WHU-20261118: YOLO11s-seg 增强对齐臂（A 系五元组）
 
 预注册: portable_sam2_explicit_coarse/docs/evidence/
-        whu1024_baseline_aug_alignment_prereg_20261118.md (v1.2/v1.3)
+        whu1024_baseline_aug_alignment_prereg_20261118.md (v2.0)
 
-契约: C2 hflip p=0.5 + C3 vflip p=0.5（两枚独立骰子）
-      C4 重采样抖动 p=0.5 → 五档 ±12.5%（YOLO 工作画布 640 → {560,600,640,680,720}）
+契约(v2.0): C2 hflip p=0.5 + C3 vflip p=0.5（两枚独立骰子）；C4 多尺度抖动已按用户决策移除（YOLO 工作画布 640 → {560,600,640,680,720}）
       → 回缩 640² —— 坐标净恒等，净效应=双线性重采样退化（与 Ours 语义等价：
       Ours 在原生 1024 空间抖动后回缩；YOLO 加载即缩至 640，故在 640 工作空间
       等比抖动，v1.3 预注册修订登记）
@@ -20,7 +19,6 @@
 import argparse
 import copy
 
-import cv2
 import numpy as np
 
 DATA_YAML = '/data1/wangcheng/dataset/WHU/yolo_seg/data.yaml'
@@ -28,27 +26,6 @@ WEIGHTS = '/home/wangcheng/project/new/yolo11s-seg.pt'
 PROJECT = '/data1/wangcheng/checkpoint/whu1024_baselines/augalign/yolo11seg'
 NAME = 'yolo11s_seg_whu1024_augalign'
 CANVAS = 640
-JITTER_SCALES = (560, 600, 640, 680, 720)
-
-
-class AugAlignResampleJitter:
-    """p=0.5 门控的五档重采样往返（坐标恒等，仅插值退化）。"""
-
-    def __init__(self, prob=0.5, scales=JITTER_SCALES):
-        self.prob = prob
-        self.scales = scales
-
-    def __call__(self, labels):
-        if np.random.rand() >= self.prob:
-            return labels
-        s = int(np.random.choice(self.scales))
-        im = labels['img']
-        h0, w0 = im.shape[:2]  # WHU 方图 h0==w0==640
-        im = cv2.resize(im, (s, s), interpolation=cv2.INTER_LINEAR)
-        im = cv2.resize(im, (w0, h0), interpolation=cv2.INTER_LINEAR)
-        labels['img'] = im
-        # 坐标恒等：instances 不做任何变换
-        return labels
 
 
 class AugAlignFlips:
@@ -84,7 +61,7 @@ def build_dataset_classes():
             if not self.augment:
                 return super().build_transforms(hyp)
             tfs = Compose([
-                AugAlignResampleJitter(),
+                # v2.0: 多尺度抖动已按用户决策移除(Ours 多尺度实证=坐标恒等+纯插值退化)
                 LetterBox(new_shape=(self.imgsz, self.imgsz)),
                 AugAlignFlips(),
             ])
@@ -165,12 +142,11 @@ def run_train(smoke, device):
 
 
 def run_verify_aug():
-    """合成分布认证（与其他臂同款口径）。"""
+    """合成分布认证 v2.0（纯双翻转；无抖动项）。"""
     from ultralytics.utils.instance import Instances
     N = 3000
     cnt = {'none': 0, 'h': 0, 'v': 0, 'hv': 0}
-    badshape = 0
-    jit = 0
+    bad = 0
     for i in range(N):
         np.random.seed(200000 + i)
         img = np.zeros((CANVAS, CANVAS, 3), np.uint8)
@@ -180,16 +156,10 @@ def run_verify_aug():
             segments=np.array([[[100, 100], [500, 100], [500, 500], [100, 500]]], dtype=np.float32),
             bbox_format='xyxy', normalized=False,
         )
-        labels = {'img': img.copy(), 'instances': inst}
-        before = img.copy()
-        labels = AugAlignResampleJitter()(labels)
-        if not np.array_equal(labels['img'], before):
-            jit += 1
-        labels['img'] = labels['img']  # (LetterBox 方图恒等，此处省略)
-        labels = AugAlignFlips()(labels)
+        labels = AugAlignFlips()({'img': img.copy(), 'instances': inst})
         out = labels['img']
         if out.shape[:2] != (CANVAS, CANVAS):
-            badshape += 1
+            bad += 1
         q = CANVAS // 4
         tl = out[:q, :q].mean(); br = out[-q:, -q:].mean()
         tr = out[:q, -q:].mean(); bl = out[-q:, :q].mean()
@@ -197,14 +167,12 @@ def run_verify_aug():
         elif br > 200: cnt['hv'] += 1
         elif tr > 200: cnt['h'] += 1
         elif bl > 200: cnt['v'] += 1
-        # bbox 宽恒 400（坐标恒等；翻转换过 xywh，先转回 xyxy 再量宽）
         labels['instances'].convert_bbox(format='xyxy')
         w = float(labels['instances'].bboxes[0][2] - labels['instances'].bboxes[0][0])
         if abs(w - 400.0) > 1.0:
-            badshape += 1
-    print(f"YOLO 增强认证: 抖动触发率~{jit/N:.3f}(期望0.4) "
-          f"翻转 none~{cnt['none']/N:.3f} h~{cnt['h']/N:.3f} v~{cnt['v']/N:.3f} "
-          f"hv~{cnt['hv']/N:.3f}(期望各0.25) 形状/宽度违规 {badshape}/{N}")
+            bad += 1
+    print(f"YOLO v2.0 认证: none~{cnt['none']/N:.3f} h~{cnt['h']/N:.3f} "
+          f"v~{cnt['v']/N:.3f} hv~{cnt['hv']/N:.3f} (期望各0.25) 违规 {bad}/{N}")
 
 
 if __name__ == '__main__':
