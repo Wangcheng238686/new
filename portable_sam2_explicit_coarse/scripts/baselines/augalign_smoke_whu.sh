@@ -31,7 +31,7 @@ case "$ARM" in
     esac
     CFG="configs/whu1024/${CFG_NAME}.py"
     cd /home/wangcheng/project/mmdetection
-    if [ "$ARM" = m2f ]; then EXTRA="train_cfg.max_iters=60 param_scheduler.0.end=60"; else EXTRA="train_cfg.max_epochs=1"; fi
+    if [ "$ARM" = m2f ]; then EXTRA="train_cfg.max_iters=60"; else EXTRA="train_cfg.max_epochs=1"; fi
     CUDA_VISIBLE_DEVICES=$GPU $PY_CVT2 tools/train.py "$CFG" \
       --work-dir /tmp/augalign_smoke/$ARM --cfg-options \
       $EXTRA val_interval=9999 val_begin=9999 \
@@ -71,19 +71,22 @@ case "$ARM" in
       data.workers_per_gpu=4 > "$LOG" 2>&1
     ;;
   condinst|solov2)
-    CFG_MAP=( [condinst]=condinst_MS_R_50_1x_whu1024_augalign
-              [solov2]=solov2_R50_1x_whu1024_augalign )
+    case "$ARM" in
+      condinst) CFG_NAME=condinst_MS_R_50_1x_whu1024_augalign;;
+      solov2)   CFG_NAME=solov2_R50_1x_whu1024_augalign;;
+    esac
     cd /home/wangcheng/project/AdelaiDet
     CUDA_VISIBLE_DEVICES=$GPU $PY_DT2 tools/train_net.py \
-      --num-gpus 1 --config-file "configs/WHU/${CFG_MAP[$ARM]}.yaml" \
+      --num-gpus 1 --config-file "configs/WHU/${CFG_NAME}.yaml" \
       SOLVER.MAX_ITER 50 SOLVER.CHECKPOINT_PERIOD 100000 TEST.EVAL_PERIOD 0 \
       DATALOADER.NUM_WORKERS 4 \
       OUTPUT_DIR /tmp/augalign_smoke/$ARM > "$LOG" 2>&1
     ;;
   maskdino)
+    # train_whu.py = campaign 入口(含 whu_train/val/test 注册 + --accum)；G1 复审要求显式 --accum 8
     cd /home/wangcheng/project/MaskDINO
-    CUDA_VISIBLE_DEVICES=$GPU $PY_MDINO train_net.py \
-      --num-gpus 1 --config-file configs/whu/maskdino_R50_whu1024_augalign.yaml \
+    CUDA_VISIBLE_DEVICES=$GPU $PY_MDINO train_whu.py \
+      --config-file configs/whu/maskdino_R50_whu1024_augalign.yaml --accum 8 \
       SOLVER.MAX_ITER 50 SOLVER.CHECKPOINT_PERIOD 100000 TEST.EVAL_PERIOD 0 \
       DATALOADER.NUM_WORKERS 4 \
       OUTPUT_DIR /tmp/augalign_smoke/maskdino > "$LOG" 2>&1
