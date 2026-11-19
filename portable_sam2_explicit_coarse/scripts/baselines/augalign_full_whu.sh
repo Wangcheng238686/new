@@ -10,6 +10,8 @@ ARM="${1:?用法: $0 <arm> [resume]}"
 GPU="${CUDA_VISIBLE_DEVICES:-0}"
 # resume 旗标: mmengine/d2 系透传 --resume; mmdet2 系换 --resume-from latest.pth
 RES="${2:-}"
+# torch2.6 weights_only 新默认拒载 mmengine/d2 断点(非张量元数据);断点自产可信,仅 resume 生效
+[ "$RES" = resume ] && export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
 TS=$(date +%Y%m%d_%H%M%S)
 LOGROOT="/home/wangcheng/project/new/portable_sam2_explicit_coarse/logs/baselines"
 LOG="$LOGROOT/augalign_full_${ARM}_${TS}.log"

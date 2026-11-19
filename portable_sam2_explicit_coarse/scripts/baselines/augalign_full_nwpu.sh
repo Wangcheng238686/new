@@ -23,6 +23,8 @@ PY_MDINO=/data2/wangcheng/envs/mdino/bin/python
 SM_MME="train_cfg.max_epochs=1 val_interval=9999 val_begin=9999 default_hooks.checkpoint.interval=9999 default_hooks.logger.interval=10 train_dataloader.num_workers=4"
 SM_ITER_ARMS="m2f rs4d"
 RS=""; [ "$MODE" = resume ] && RS="--resume"
+# torch2.6 weights_only 新默认拒载断点元数据;断点自产可信,仅 resume 生效
+[ "$MODE" = resume ] && export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
 
 case "$ARM" in
   maskrcnn|msrcnn|htc|m2f|rtmdet)
