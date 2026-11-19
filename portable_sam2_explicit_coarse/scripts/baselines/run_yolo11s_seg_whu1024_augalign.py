@@ -121,7 +121,7 @@ def build_trainer_class():
     return AugAlignSegTrainer
 
 
-def run_train(smoke, device, dataset='whu'):
+def run_train(smoke, device, dataset='whu', resume=False):
     from ultralytics import YOLO
     trainer_cls = build_trainer_class()
     cfg_d = DATA[dataset]
@@ -146,6 +146,7 @@ def run_train(smoke, device, dataset='whu'):
         workers=8,
         patience=100,
         val=not smoke,
+        resume=resume,
     )
 
 
@@ -188,8 +189,9 @@ if __name__ == '__main__':
     ap.add_argument('--mode', choices=['train', 'smoke', 'verify-aug'], default='verify-aug')
     ap.add_argument('--device', default='0')
     ap.add_argument('--dataset', choices=['whu', 'nwpu'], default='whu')
+    ap.add_argument('--resume', action='store_true')
     args = ap.parse_args()
     if args.mode == 'verify-aug':
         run_verify_aug()
     else:
-        run_train(smoke=args.mode == 'smoke', device=args.device, dataset=args.dataset)
+        run_train(smoke=args.mode == 'smoke', device=args.device, dataset=args.dataset, resume=args.resume)
