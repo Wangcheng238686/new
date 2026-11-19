@@ -25,3 +25,15 @@
 | EXP-0063 | AUGALIGN-WHU m2f 全量(v2.0) | mmdetection@95c5d9d | 2026-11-19 | queued(等卡) |
 | EXP-0064 | AUGALIGN-WHU rs4d 全量(v2.0) | RS4D@bac79c8 | 2026-11-19 | queued(等卡) |
 | EXP-0065 | AUGALIGN-WHU maskdino 全量(v2.0,--accum8) | MaskDINO@06109da | 2026-11-19 | queued(等卡) |
+| EXP-0066 | AUGALIGN-NWPU maskrcnn 全量(v2.1 纯双翻转,resize 原样) | mmdetection@2d9f702 | 2026-11-19 | queued(G1 PASS,待smoke/空卡) |
+| EXP-0067 | AUGALIGN-NWPU msrcnn 全量 | mmdetection@2d9f702 | 2026-11-19 | queued(G1 PASS) |
+| EXP-0068 | AUGALIGN-NWPU htc 全量 | mmdetection@2d9f702 | 2026-11-19 | queued(G1 PASS) |
+| EXP-0069 | AUGALIGN-NWPU m2f 全量 | mmdetection@2d9f702 | 2026-11-19 | queued(G1 PASS) |
+| EXP-0070 | AUGALIGN-NWPU rtmdet 全量 | mmdetection@2d9f702 | 2026-11-19 | queued(G1 PASS) |
+| EXP-0071 | AUGALIGN-NWPU rs4d 全量 | RS4D@a109e64 | 2026-11-19 | queued(G1 PASS) |
+| EXP-0072 | AUGALIGN-NWPU catnet 全量 | CATNet@cb9fb67 | 2026-11-19 | queued(G1 PASS) |
+| EXP-0073 | AUGALIGN-NWPU rsiisn 全量 | RSIISN@0d0a1f0 | 2026-11-19 | queued(G1 PASS) |
+| EXP-0074 | AUGALIGN-NWPU condinst 全量(d2-0.6 锚定) | AdelaiDet@7688f76 | 2026-11-19 | queued(G1 PASS) |
+| EXP-0075 | AUGALIGN-NWPU solov2 全量(d2-0.6 锚定) | AdelaiDet@7688f76 | 2026-11-19 | queued(G1 PASS) |
+| EXP-0076 | AUGALIGN-NWPU maskdino 全量(train_nwpu --accum 8) | MaskDINO@d7eb74b | 2026-11-19 | queued(G1 PASS) |
+| EXP-0077 | AUGALIGN-NWPU yolo11s-seg 全量(--dataset nwpu) | new@1a7223fa | 2026-11-19 | queued(G1 PASS) |
