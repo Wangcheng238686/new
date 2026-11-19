@@ -25,7 +25,7 @@
 | EXP-0063 | AUGALIGN-WHU m2f 全量(v2.0) | mmdetection@95c5d9d | 2026-11-19 | queued(等卡) |
 | EXP-0064 | AUGALIGN-WHU rs4d 全量(v2.0) | RS4D@bac79c8 | 2026-11-19 | queued(等卡) |
 | EXP-0065 | AUGALIGN-WHU maskdino 全量(v2.0,--accum8) | MaskDINO@06109da | 2026-11-19 | queued(等卡) |
-| EXP-0066 | AUGALIGN-NWPU maskrcnn 全量(v2.1 纯双翻转,resize 原样) | mmdetection@2d9f702 | 2026-11-19 | queued(G1 PASS,待smoke/空卡) |
+| EXP-0066 | AUGALIGN-NWPU maskrcnn 全量(v2.1 纯双翻转,resize 原样) | mmdetection@2d9f702 | 2026-11-19 | running：11-20 00:44 挤入 GPU2 余量发射(smoke 过后) |
 | EXP-0067 | AUGALIGN-NWPU msrcnn 全量 | mmdetection@2d9f702 | 2026-11-19 | queued(G1 PASS) |
 | EXP-0068 | AUGALIGN-NWPU htc 全量 | mmdetection@2d9f702 | 2026-11-19 | queued(G1 PASS) |
 | EXP-0069 | AUGALIGN-NWPU m2f 全量 | mmdetection@2d9f702 | 2026-11-19 | queued(G1 PASS) |
