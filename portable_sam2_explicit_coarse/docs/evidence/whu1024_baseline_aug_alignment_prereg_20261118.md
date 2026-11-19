@@ -188,3 +188,11 @@ NWPUTrainer 继承 train_net 的 mapper elif 链）。
 
 同 v2.0：逐族独立复审（含 mapper 参数化的 WHU 回归验证）→ smoke → EXP-ID 发号发射。
 残留不对称条款（Ours 含插值退化抖动）同样适用于 NWPU（NWPU Ours=A 系五元组）。
+
+## v2.1.1 备注（2026-11-19，NWPU mmdet3 族审核 S1 采纳）
+
+m2f/rs4d/rtmdet 三臂 NWPU 对齐管线中双翻转位于 Resize 之前（m2f/rs4d 为原 run
+LSJ 管线的原位保留；rtmdet 为重排），与 C6 字面顺序（画布→hflip→vflip）相反。
+独立交换性实证（augalign_nwpu_* 六臂审核）：非方形图下翻转∘缩放 == 缩放∘翻转
+（图像逐位相等、bbox ≤3.8e-05 px、掩码 NEAREST 边界差 ≤1px/≤0.3% 像素），
+判定语义等价，予以备注接受（依据预注册自注"翻转与缩放可交换"）。
