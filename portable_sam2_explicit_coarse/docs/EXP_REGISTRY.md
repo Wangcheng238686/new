@@ -37,3 +37,4 @@
 | EXP-0075 | AUGALIGN-NWPU solov2 全量(d2-0.6 锚定) | AdelaiDet@7688f76 | 2026-11-19 | queued(G1 PASS) |
 | EXP-0076 | AUGALIGN-NWPU maskdino 全量(train_nwpu --accum 8) | MaskDINO@d7eb74b | 2026-11-19 | queued(G1 PASS) |
 | EXP-0077 | AUGALIGN-NWPU yolo11s-seg 全量(--dataset nwpu) | new@1a7223fa | 2026-11-19 | queued(G1 PASS) |
+| (补丁登记) | /data2/wangcheng/detectron2-v0.6 numpy1.26 兼容: np.bool→bool(masks/visualizer/pascal_voc/video_visualizer 4文件)——9月campaign曾patch于/tmp副本(已清理),本补丁等价移植;NWPU condinst/solov2 smoke 因此修复后通过 | 环境(非git) | 2026-11-19 | done |
