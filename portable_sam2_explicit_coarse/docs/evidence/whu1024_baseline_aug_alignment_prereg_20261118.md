@@ -196,3 +196,26 @@ LSJ 管线的原位保留；rtmdet 为重排），与 C6 字面顺序（画布�
 独立交换性实证（augalign_nwpu_* 六臂审核）：非方形图下翻转∘缩放 == 缩放∘翻转
 （图像逐位相等、bbox ≤3.8e-05 px、掩码 NEAREST 边界差 ≤1px/≤0.3% 像素），
 判定语义等价，予以备注接受（依据预注册自注"翻转与缩放可交换"）。
+
+---
+
+# v2.2 扩展（2026-11-21，用户批准新增基线：YOLO12-seg 与 InternImage-T）
+
+## 范围
+同一 v2.0/v2.1 契约（纯双翻转）新增 4 臂：YOLO12s-seg（WHU/NWPU）、
+InternImage-T Mask R-CNN（WHU/NWPU）。依据：对比表覆盖延至 2025
+（YOLO12=arXiv 2502.12524 attention-centric）与 CVPR23 Highlight 强骨干派
+（InternImage DCNv3，官方 COCO 实例分割配置 mask mAP 42.5-44.8）。
+
+## resize 约定（沿 NWPU 附则"原样保留"原则）
+- YOLO12：LetterBox(640)——与 YOLO11 臂同款（ultralytics imgsz=640 原口径）
+- InternImage-T：Mask R-CNN 系原口径 Resize(1333,800,keep_ratio)——与 maskrcnn 臂同款
+
+## 实现载体
+- YOLO12：复用 YOLO11 对齐脚本（--model 参数化，管线代码零改动）
+- InternImage-T：克隆 OpenGVLab/InternImage 仓，编译 DCNv3 算子（目标环境 mm2 栈），
+  WHU/NWPU 各一 augalign config（单类/10类、数据路径、bs×accum 适配 48G 单卡）
+
+## 治理
+逐臂独立审核 → smoke → EXP-0078..0081 发号。选模机制沿各官方仓惯例
+（YOLO=fitness best.pt；InternImage=mmengine save_best coco/segm_mAP）。
