@@ -39,7 +39,7 @@
 | EXP-0077 | AUGALIGN-NWPU yolo11s-seg 全量(--dataset nwpu) | new@1a7223fa | 2026-11-19 | queued(G1 PASS) |
 | (补丁登记) | /data2/wangcheng/detectron2-v0.6 numpy1.26 兼容: np.bool→bool(masks/visualizer/pascal_voc/video_visualizer 4文件)——9月campaign曾patch于/tmp副本(已清理),本补丁等价移植;NWPU condinst/solov2 smoke 因此修复后通过 | 环境(非git) | 2026-11-19 | done |
 | (偏差登记) | EXP-0060 condinst 重启附 DATALOADER.ASPECT_RATIO_GROUPING=False——d2-9eb4831 流式分组偶发 IndexError@5879iter(无断点);WHU 全方形图下分组为退化无操作,数学中性 | AdelaiDet | 2026-11-21 | done |
-| EXP-0078 | AUGALIGN-WHU yolo26s-seg 全量(v2.2,--model 参数化管线复用) | new@a1a6100a | 2026-11-21 | queued(待审核+smoke) |
-| EXP-0079 | AUGALIGN-NWPU yolo26s-seg 全量(v2.2) | new@a1a6100a | 2026-11-21 | queued(待审核+smoke) |
+| EXP-0078 | AUGALIGN-WHU yolo26s-seg 全量(v2.2,--model 参数化管线复用) | new@a1a6100a | 2026-11-21 | running：01:1x GPU3 挤入发射(G1 PASS+smoke 过) |
+| EXP-0079 | AUGALIGN-NWPU yolo26s-seg 全量(v2.2) | new@a1a6100a | 2026-11-21 | G1+G2 过,排队发射 |
 | EXP-0080 | AUGALIGN-WHU InternImage-T 全量(v2.2,iienv 栈+DCNv3 编译) | InternImage@本地 | 2026-11-21 | queued(待审核+smoke) |
 | EXP-0081 | AUGALIGN-NWPU InternImage-T 全量(v2.2) | InternImage@本地 | 2026-11-21 | queued(待审核+smoke) |
