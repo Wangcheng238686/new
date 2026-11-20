@@ -31,7 +31,9 @@ DATA = {
         project='/data1/wangcheng/checkpoint/nwpu_vhr10_baselines/augalign/yolo11seg',
         name='yolo11s_seg_nwpu_augalign'),
 }
-WEIGHTS = '/home/wangcheng/project/new/yolo11s-seg.pt'
+# 模型权重可参数化(默认 yolo11s-seg 保持既有行为; yolo26 走绝对路径)
+import os as _os
+WEIGHTS_DEFAULT = '/home/wangcheng/project/new/yolo11s-seg.pt'
 CANVAS = 640
 
 
@@ -121,11 +123,11 @@ def build_trainer_class():
     return AugAlignSegTrainer
 
 
-def run_train(smoke, device, dataset='whu', resume=False):
+def run_train(smoke, device, dataset='whu', resume=False, weights=None):
     from ultralytics import YOLO
     trainer_cls = build_trainer_class()
     cfg_d = DATA[dataset]
-    model = YOLO(WEIGHTS)
+    model = YOLO(weights or WEIGHTS_DEFAULT)
     model.train(
         data=cfg_d['data_yaml'],
         epochs=2 if smoke else 100,
@@ -134,7 +136,7 @@ def run_train(smoke, device, dataset='whu', resume=False):
         seed=0,
         device=device,
         project=cfg_d['project'],
-        name=cfg_d['name'] + ('_smoke' if smoke else ''),
+        name=cfg_d['name'] + ('_smoke' if smoke else '') if weights is None else _os.path.splitext(_os.path.basename(weights))[0] + f'_{dataset}_augalign' + ('_smoke' if smoke else ''),
         exist_ok=True,
         trainer=trainer_cls,
         # C5 禁用清单：ultralytics 自有增强全部关闭（翻转由 AugAlignFlips 实现）
@@ -190,8 +192,9 @@ if __name__ == '__main__':
     ap.add_argument('--device', default='0')
     ap.add_argument('--dataset', choices=['whu', 'nwpu'], default='whu')
     ap.add_argument('--resume', action='store_true')
+    ap.add_argument('--model', default=None, help='权重路径,如 /home/wangcheng/project/new/yolo26s-seg.pt')
     args = ap.parse_args()
     if args.mode == 'verify-aug':
         run_verify_aug()
     else:
-        run_train(smoke=args.mode == 'smoke', device=args.device, dataset=args.dataset, resume=args.resume)
+        run_train(smoke=args.mode == 'smoke', device=args.device, dataset=args.dataset, resume=args.resume, weights=args.model)
