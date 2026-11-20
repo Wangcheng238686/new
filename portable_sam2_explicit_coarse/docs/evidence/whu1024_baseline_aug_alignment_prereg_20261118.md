@@ -202,8 +202,11 @@ LSJ 管线的原位保留；rtmdet 为重排），与 C6 字面顺序（画布�
 # v2.2 扩展（2026-11-21，用户批准新增基线：YOLO12-seg 与 InternImage-T）
 
 ## 范围
-同一 v2.0/v2.1 契约（纯双翻转）新增 4 臂：YOLO12s-seg（WHU/NWPU）、
-InternImage-T Mask R-CNN（WHU/NWPU）。依据：对比表覆盖延至 2025
+同一 v2.0/v2.1 契约（纯双翻转）新增 4 臂：YOLO26s-seg（WHU/NWPU）、
+InternImage-T Mask R-CNN（WHU/NWPU）。
+【更正 2026-11-21：YOLO12-seg 经官方文档确证无预训练权重（仅检测版有 .pt），
+从零训违反基线 COCO 预训练协议 → 弃用，换 ultralytics 2025-09 旗舰 YOLO26-seg
+（yolo26s-seg.pt 已下载验证 11.5M 参数；官方报告较 YOLO11 +3.7 mask AP）】。依据：对比表覆盖延至 2025
 （YOLO12=arXiv 2502.12524 attention-centric）与 CVPR23 Highlight 强骨干派
 （InternImage DCNv3，官方 COCO 实例分割配置 mask mAP 42.5-44.8）。
 
