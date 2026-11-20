@@ -41,5 +41,5 @@
 | (偏差登记) | EXP-0060 condinst 重启附 DATALOADER.ASPECT_RATIO_GROUPING=False——d2-9eb4831 流式分组偶发 IndexError@5879iter(无断点);WHU 全方形图下分组为退化无操作,数学中性 | AdelaiDet | 2026-11-21 | done |
 | EXP-0078 | AUGALIGN-WHU yolo26s-seg 全量(v2.2,--model 参数化管线复用) | new@a1a6100a | 2026-11-21 | running：01:1x GPU3 挤入发射(G1 PASS+smoke 过) |
 | EXP-0079 | AUGALIGN-NWPU yolo26s-seg 全量(v2.2) | new@a1a6100a | 2026-11-21 | G1+G2 过,排队发射 |
-| EXP-0080 | AUGALIGN-WHU InternImage-T 全量(v2.2,iienv 栈+DCNv3 编译) | InternImage@本地 | 2026-11-21 | queued(待审核+smoke) |
-| EXP-0081 | AUGALIGN-NWPU InternImage-T 全量(v2.2) | InternImage@本地 | 2026-11-21 | queued(待审核+smoke) |
+| EXP-0080 | AUGALIGN-WHU InternImage-T 全量(v2.2,iienv 栈+DCNv3 编译) | InternImage@a0a42b1 | 2026-11-21 | G1(R1改判PASS)+G2 smoke 过(双数据集 0NaN+best 存档),排队发射 |
+| EXP-0081 | AUGALIGN-NWPU InternImage-T 全量(v2.2) | InternImage@a0a42b1 | 2026-11-21 | G1+G2 过,排队发射 |
