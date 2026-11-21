@@ -43,9 +43,9 @@
 | EXP-0079 | AUGALIGN-NWPU yolo26s-seg 全量(v2.2) | new@a1a6100a | 2026-11-21 | G1+G2 过,排队发射 |
 | EXP-0080 | AUGALIGN-WHU InternImage-T 全量(v2.2,iienv 栈+DCNv3 编译) | InternImage@a0a42b1 | 2026-11-21 | G1(R1改判PASS)+G2 smoke 过(双数据集 0NaN+best 存档),排队发射 |
 | EXP-0081 | AUGALIGN-NWPU InternImage-T 全量(v2.2) | InternImage@a0a42b1 | 2026-11-21 | G1+G2 过,排队发射 |
-| EXP-0082 | AUGALIGN-WHU FastInst-D3 全量(v2.3 纯双翻转,dt2) | FastInst@092eac6 | 2026-11-21 | queued(审核中,发射门等用户命令) |
-| EXP-0083 | AUGALIGN-NWPU FastInst-D3 全量 | FastInst@092eac6 | 2026-11-21 | queued(审核中,发射门等用户命令) |
-| EXP-0084 | AUGALIGN-WHU EOMT 全量(v2.3,Lightning+DINOv2) | eomt@2babfa9 | 2026-11-21 | queued(审核中,发射门等用户命令) |
-| EXP-0085 | AUGALIGN-NWPU EOMT 全量 | eomt@2babfa9 | 2026-11-21 | queued(审核中,发射门等用户命令) |
-| EXP-0086 | AUGALIGN-WHU EdgeCrafter-S 全量(v2.3,RT-DETR fork) | EdgeCrafter@1b74efe | 2026-11-21 | queued(审核中,发射门等用户命令) |
-| EXP-0087 | AUGALIGN-NWPU EdgeCrafter-S 全量 | EdgeCrafter@1b74efe | 2026-11-21 | queued(审核中,发射门等用户命令) |
+| EXP-0082 | AUGALIGN-WHU FastInst-D3 全量(v2.3 纯双翻转,dt2) | FastInst@092eac6 | 2026-11-21 | G1 PASS,待smoke/发射门等用户命令 |
+| EXP-0083 | AUGALIGN-NWPU FastInst-D3 全量 | FastInst@092eac6 | 2026-11-21 | G1 PASS,待smoke/发射门等用户命令 |
+| EXP-0084 | AUGALIGN-WHU EOMT 全量(v2.3,Lightning+DINOv2) | eomt@2babfa9 | 2026-11-21 | G1 PASS,待smoke/发射门等用户命令 |
+| EXP-0085 | AUGALIGN-NWPU EOMT 全量 | eomt@2babfa9 | 2026-11-21 | G1 PASS,待smoke/发射门等用户命令 |
+| EXP-0086 | AUGALIGN-WHU EdgeCrafter-S 全量(v2.3,RT-DETR fork) | EdgeCrafter@1b74efe | 2026-11-21 | G1 PASS,待smoke/发射门等用户命令 |
+| EXP-0087 | AUGALIGN-NWPU EdgeCrafter-S 全量 | EdgeCrafter@1b74efe | 2026-11-21 | G1 PASS,待smoke/发射门等用户命令 |
