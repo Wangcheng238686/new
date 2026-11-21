@@ -222,3 +222,27 @@ InternImage-T Mask R-CNN（WHU/NWPU）。
 ## 治理
 逐臂独立审核 → smoke → EXP-0078..0081 发号。选模机制沿各官方仓惯例
 （YOLO=fitness best.pt；InternImage=mmengine save_best coco/segm_mAP）。
+
+---
+
+# v2.3 扩展（2026-11-21 晚，用户批准新增三备选：FastInst/EOMT/EdgeCrafter）
+
+## 范围
+同一 v2.0/v2.1 契约（纯双翻转）新增 6 臂（3 方法 × 2 数据集）。
+背景：rs4d/m2f/rtmdet 对齐后大幅下跌引发"表内需要更多不靠重增强撑分的新方法"需求。
+
+## 三方法定性
+
+| 方法 | 年份 | 框架 | 增强血统 | 对齐风险 | 环境 |
+|---|---|---|---|---|---|
+| FastInst | CVPR23 | detectron2(dt2) | 短边 choice 416-640+温和 crop（CondInst 同族） | 低 | dt2(已有) |
+| EOMT | CVPR25H | PyTorch Lightning | LSJ (0.1-2.0) + DINOv2 ViT | 中（强骨干可能缓冲） | eomt(py311+torch2.7) |
+| EdgeCrafter | TMLR26 | RT-DETR fork 独立栈 | mosaic-heavy (0.75-1.0) | 高（RTMDet 同族崩盘风险） | edgecrafter(py311+torch2.14) |
+
+## resize 约定
+- FastInst: RSE shortest 640/max 853（原 run 主档）→ 对齐=该分辨率+双翻转
+- EOMT: 固定 (640,640) 或 (1280,1280)（原 run 配置尺寸）→ 对齐=固定+双翻转
+- EdgeCrafter: ecdetseg 默认输入（mosaic 关闭后标准 resize）→ 对齐=固定+双翻转
+
+## 治理
+逐臂独立审核→smoke→EXP 发号→**发射门等用户命令**（用户明确要求）。
