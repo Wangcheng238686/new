@@ -1,5 +1,6 @@
 # G1 独立审核报告：AUGALIGN v2.3 / EOMT 两臂（WHU/NWPU）
 
+> **终态（R2，2026-11-21，eomt@`0dfcea2`）：双臂 VERDICT: PASS（附发射前登记条件，见 §R2.2）**。历程：R0 FAIL（H1-H4+数据阻断）→ R1 FAIL（H5）→ R2 PASS。
 > 审核人：G1 独立子代理（独立于实现者；全部证据自行重跑，未采信实现者自验）
 > 日期：2026-11-21　被审仓：/home/wangcheng/project/eomt @ `2babfa9`（CVPR25 Highlight 官方仓 clone，官方上游 HEAD=`aa017c3`；被审提交 `2babfa9` 仅新增 3 个文件、+116 行，`git diff aa017c3 2babfa9 --stat` 证实零触碰上游任何已有文件）
 > 契约依据：`docs/evidence/whu1024_baseline_aug_alignment_prereg_20261118.md` v2.0（纯双翻转 C4'：画布→hflip 0.5→vflip 0.5）+ v2.1 NWPU 附则 + **v2.3 扩展节**（EOMT：固定 (640,640) 或 (1280,1280) + 双翻转；逐臂独立审核→smoke→EXP 发号）
@@ -117,24 +118,100 @@ EOMT **不读散装目录**，硬编码期望 COCO-2017 命名的三个 zip：
 
 ## 5. 其他发现（登记）
 
-1. **官方 val 即带随机增强的怪癖**：COCOInstance.setup 将**同一 transforms 对象**同时挂给 train/val Dataset，EOMT 官方 val 本来就在随机 LSJ+翻转下评测；对齐臂 val 相应变为随机双翻转（图像与掩码一致翻转，指标仍自洽）。属上游设计、对齐臂忠实继承，非新引入副作用；连同"无 ModelCheckpoint 配置（trainer_defaults 仅 ModelSummary+LRMonitor → 默认仅存最近 epoch，选模=末 epoch 模型）"一并登记为 EOMT 官方选模口径。
+1. 【R1 勘误 2026-11-21：本条 R0 表述有误，更正如下】**val 通路无任何增强**：COCOInstance.setup 仅给 train_dataset 传 `transforms=`，val_dataset 不传（transforms=None）——EOMT 官方 val 以**原生分辨率原始图**出数，eval_step 内部按需 resize+pad 推理并回投原生尺寸。R0 误称"官方 val 带随机 LSJ+翻转评测"，作废；对齐臂 val 同样为原始 val（无翻转、无 resize），与官方逐位同构，协议干净。仍成立的登记项：**无 ModelCheckpoint 配置**（trainer_defaults 仅 ModelSummary+LRMonitor → 默认仅存最近 epoch，选模=末 epoch 模型），属 EOMT 官方选模口径。
 2. hparams 残留 `scale_range`（§2）；S1 box 死代码缺陷（§1.3）。
 3. `seed_everything_default=0`（main.py）——种子有源，smoke 可复现。
 
 ---
 
-## 6. 结论
+# R1 复审（2026-11-21 晚，eomt@`0a4b81f`；R0 报告 §1-§5 的语义/子类/数据结论继续有效，本段为增量复审）
 
-AugAlignTransforms 纯双翻转语义本体合格（LSJ/光度完整移除、顺序符合 C6、双骰独立均匀、翻转公式与 torchvision 逐位一致、掩码同步、S1 死代码缺陷登记为非阻断）；COCOInstanceAugAlign 子类接线正确。但**两份 yaml 均无法通过 LightningCLI 解析**（H1 架构键名错误 + H2 decoder 键不存在 + H3 退火静默禁用；NWPU 另有 H4 反斜杠路径），**数据路径双臂不可达且 EOMT 专属 zip 格式未桥接（阻断）**，另有 4 项未登记的与官方配方的偏差。按 G1 门"其余键集 diff 恰为预期 + 无行为副作用"标准，两臂均不过。修复清单：① `architecture: dinov2_vitb14_reg` → `backbone_name: vit_base_patch14_reg4_dinov2`；② 删 `decoder:` 块（如需 EoMT 解码深度用顶层 int `num_blocks`，官方 instance 配方用默认 4）；③ 补 `attn_mask_annealing_enabled` 决策（默认建议 True + 按步数重算的步表）；④ NWPU path 加引号；⑤ 建 `coco_eomt` 三 zip 桥接（含 WHU TIF→jpg + file_name 同步改写，NWPU 取 NWPU_instances_* 520/130）；⑥ num_q/batch_size/check_val/退火 4 项偏差登记或回归官方值。修复后需重审（本报告作废于 H1-H4 修复点，§1/§2 结论可沿用）。
+> 触发：实现者按 R0 修复清单提交 `0a4b81f`（两 yaml 硬错修正 + tools/build_coco_eomt.py 数据桥 + 双数据集 zip 已生成），并确认 S1/S2/S3 按"上游固有行为"接受。R1 全部证据自行重跑。
+> R0 结论存档：双臂 VERDICT: FAIL（H1-H4 硬错 + 数据路径阻断；本段取代 R0 §6 原结论，R0 修复清单 ①-⑥ 中 ①②④⑤ 已验证落实，③ 落实不当产生 H5，⑥ 未处理）。
 
-### 6.1 WHU 臂（configs/dinov2/whu/eomt_augalign_whu.yaml + coco_eomt/WHU 数据链）
+## R1.1 四项修复逐一独立验证
 
-增强模块语义合格；但 H1/H2/H3 三项硬错使配置无法实例化，数据路径不可达且 zip 桥接未建（阻断），WHU 另有空标注图丢弃的评测口径差异（S2）。不同意进入 G2 smoke。
+| R0 编号 | 修复内容 | R1 独立验证 | 结果 |
+|---|---|---|---|
+| H1 | `architecture: dinov2_vitb14_reg` → `backbone_name: vit_base_patch14_reg4_dinov2` | git diff 核对 + `main.py fit --print_config` 双臂干跑 exit 0 + timm 1.0.15 实建（40×40 网格，timm checkpoint_filter_fn 会 bicubic 重采样 patch 权重 14→16，与官方 640 配方同模式） | **通过** |
+| H2 | `decoder.num_blocks: [6,6]` → 顶层 `num_blocks: 6` | 干跑解析通过；EoMT(ViT-B, 12 blocks) 构造合法（attn_mask_probs=6、metrics=7、configure_optimizers 的 l2_blocks=6..11） | **通过**（数值偏差见 R1.4） |
+| H3 | 补 `attn_mask_annealing_enabled: True` | **发现新硬错 H5：只开旗标未给步表**（`start/end_steps` 解析为 null），首训 batch 末必崩（见 R1.2） | **不通过** |
+| H4 | NWPU path 双引号包裹 | yaml.safe_load repr 无反斜杠，路径串正确 | **通过** |
 
-VERDICT: FAIL
+## R1.2 新硬错 H5（双臂）：退火旗标 True + 步表 null → 首个训练 batch 末 TypeError
 
-### 6.2 NWPU 臂（configs/dinov2/nwpu/eomt_augalign_nwpu.yaml + coco_eomt/NWPU 数据链）
+- 解析实证（WHU 干跑 --print_config）：`attn_mask_annealing_enabled: true` + `attn_mask_annealing_start_steps: null` + `attn_mask_annealing_end_steps: null`；
+- 崩溃路径（training/lightning_module.py `on_train_batch_end`，无 null 守卫）：`if self.attn_mask_annealing_enabled: for i in range(6): ... self.attn_mask_annealing_start_steps[i]` → 以真实 `MaskClassificationInstance` 类 + 6-block mock 网络实证：`TypeError: 'NoneType' object is not subscriptable`；即便绕过索引，`mask_annealing(None, 0, 1)` 亦 `TypeError: '<' not supported between instances of 'int' and 'NoneType'`；给 6 元步表后同路径正常（`mask_annealing(10,25,50)=0.655`）。官方仓惯例佐证：官方两份 COCO config 凡 enabled 必附等长步表（instance-L 4 段=其 num_blocks 4）；
+- **修复要求**（二选一，且须登记）：(a) 补 6 元 `attn_mask_annealing_start_steps`/`end_steps`，步数按各臂实际 total steps 换算（WHU≈2604/bs4=651 步/ep×12ep≈7812；NWPU=130 步/ep×12ep=1560；官方 COCO 的 14782..73910 步表对本数据量无意义不可照抄）；或 (b) 回 `enabled: false` 并登记"偏离官方 instance 配方"。
 
-增强模块语义合格；但 H1/H2/H3 + H4（反斜杠路径）四项硬错使配置无法实例化，数据路径不可达且 zip 桥接未建（阻断）；NWPU 无空标注图问题（S2 不适用），S3 test 通路与 WHU 同。不同意进入 G2 smoke。
+## R1.3 数据桥验证（双臂，实测全绿——R0 §4.4 阻断解除）
 
-VERDICT: FAIL
+`tools/build_coco_eomt.py` 产物逐项核验 + `COCOInstanceAugAlign.setup()` 端到端实跑（zip 成员名/file_name/解码/长度/真实翻转分布）：
+
+| 项 | WHU | NWPU |
+|---|---|---|
+| train2017.zip | 2943 成员 `train2017/*.jpg`（TIF→JPG q95 重编码，解码 RGB 1024² 实证） | 650 成员（positive set 全量打入，Dataset 按 json 过滤，无害） |
+| val2017.zip | 627 成员 `val2017/*.jpg` | 650 成员（同上，有效 130） |
+| annotations_trainval2017.zip | `annotations/instances_{train,val}2017.json`，2943/143252 + 627/15926，file_name 全 .jpg，iscrowd 字段在，cats={1} | 同构，520/3178 + 130/743，cats={1..10}（正确取用 NWPU_instances_* 520/130，未误用 454/196 那套） |
+| setup() 有效长度 | train=2604 / val=490（= 2943−339 / 627−137，S2 空图丢弃，与登记一致） | train=520 / val=130 |
+| train[0,1,-1] __getitem__ | 3×640×640 uint8、bool 掩码 640²、labels∈[0,1)、实例全存活、is_crowd 全 0 | 同构，labels∈[0,10) |
+| val[0,-1] __getitem__ | 原生 1024² 原始图（上游 val 无 transforms，见 §5.1 勘误），img/掩码尺寸逐对一致 | 原生尺寸，逐对一致 |
+| 真实数据翻转分布（400 抽，4 参照逐位分类） | {none:91, h:93, v:107, hv:109} ≈ 均匀 | {none:95, h:105, v:102, hv:98} ≈ 均匀 |
+
+附注：timm 权重源可达性已验（HF hub 302→CDN 正常），G2 smoke 首跑将下载 vit_base_patch14_reg4_dinov2.lvd142m。
+
+## R1.4 遗留软偏差（不挡实例化，但按 G1"其余键集 diff 恰为预期"须在发射前登记/决断）
+
+1. `num_q: 100` vs 官方 COCO instance 配方 200；
+2. `num_blocks: 6`（ViT-B）——仓内官方 dinov2 config 无此取值（B 系 panoptic=3，L 系 instance=默认 4）；R0 的"[6,6]"被展平为 6，语义来源不明；
+3. `batch_size: 4`（无 accumulate）vs 官方默认 16——有效 batch 差 4×；
+4. `check_val_every_n_epoch: 1` vs 官方 2；
+5. H5 修复方案本身（步表值或改 false）需随修复一并登记。
+
+## R1.5 结论
+
+四项修复中 H1/H2/H4 通过；数据桥双臂全绿（R0 阻断项解除，端到端数据链含真实翻转分布实测通过）；但 H3 的实施引入**新硬错 H5**（退火旗标 True + 步表 null，双臂首训 batch 末必崩，双路径 TypeError 实证），G2 smoke 将在第 1 步即失败。此外 R1.4 五项软偏差仍未登记。维持双臂不过门；H5 修复（一行步表或改 false + 登记）+ R1.4 登记后，仅须对改动点做增量 R2 复核（R1 已验证部分不再重跑）。
+
+### R1.5.1 WHU 臂
+
+R1.1 H1/H2 通过、数据链端到端全绿（2604/490、640 画布+双翻转实测、val 原生）；唯 H5（退火 null 步表首崩）阻断，R1.4 偏差未登记。不同意进入 G2 smoke。
+
+R1 判定（存档，已被 R2 取代）：FAIL
+
+### R1.5.2 NWPU 臂
+
+R1.1 H1/H2/H4 通过、数据链端到端全绿（520/130、标注/图片/翻转实测）；同样被 H5 阻断，R1.4 偏差未登记。不同意进入 G2 smoke。
+
+R1 判定（存档，已被 R2 取代）：FAIL
+
+---
+
+# R2 复核（2026-11-21 晚，eomt@`0dfcea2`；单点增量复核，R1 已验证部分不重跑）
+
+> 触发：实现者按 R1 §R1.2 方案 (b) 修复 H5——`attn_mask_annealing_enabled` 改 False，偏离官方配方以 yaml 注释登记（"annealing 为训练优化细节非架构特性，官方步表不可照抄需自行换算"）。
+> diff 核验：`git diff 0a4b81f 0dfcea2` 仅两 yaml 各 +/-（True→False + 2 行注释），无其他文件改动。
+
+## R2.1 H5 修复验证（通过）
+
+1. **解析**：双臂 `main.py fit --print_config` 干跑 exit 0，解析值 `attn_mask_annealing_enabled: false`、步表 null；
+2. **崩溃路径关闭**：步表全仓唯一消费点 training/lightning_module.py L221/L223，位于 `on_train_batch_end` 的 `if self.attn_mask_annealing_enabled:` 守卫内（含 attn_mask_prob 日志同守卫）——flag=False 时步表 null 永不被触碰，H5 崩溃路径消除；
+3. **行为语义知悉登记**：flag=False 时 `attn_mask_probs` buffer 恒为全 1 → 6 个解码块的 masked attention 自 step 0 起全程满开（"always-on"，无退火）——与官方 instance 配方（训练中退火至关）不同，属已登记偏离（yaml 注释在案）；该配置合法且确定性强；
+4. **登记质量**：注释同时说明了关闭理由与官方步表不可照抄的原因，登记要素完备。
+
+## R2.2 结论
+
+R0/R1 全部硬错（H1/H2/H4/H5）与数据阻断均已修复并独立验证；AugAlignTransforms 纯双翻转语义（R0 §1）、子类接线（R0 §2）、数据桥端到端链（R1.3）证据链完整有效。**双臂通过 G1 复核门，同意进入 v2.3 G2 smoke 门**（smoke 建议：短训实证双翻转实际触发 + 损失有限 + exit 0；首跑将自动下载 DINOv2 ViT-B 权重，源可达性已验）。
+
+**附条件（沿袭 R1.4，发射前须完成，不阻断 G2）**：num_q=100（官方 instance 200）、num_blocks=6（官方 dinov2 无此值）、batch_size=4 无累积（官方 16）、check_val_every_n_epoch=1（官方 2）共 4 项方法配方选择 + annealing=False 偏离，须在 EXP 登记表/发射申请中一并明示，保证论文口径可追溯。
+
+### R2.2.1 WHU 臂（eomt@0dfcea2 终态）
+
+H1/H2/H4/H5 全修复、数据桥 2604/490 端到端实测通过、增强语义合格、退火偏离已登记；R2.2 附条件为发射前义务。同意进入 G2 smoke。
+
+VERDICT: PASS
+
+### R2.2.2 NWPU 臂（eomt@0dfcea2 终态）
+
+H1/H2/H4/H5 全修复、数据桥 520/130 端到端实测通过、增强语义合格、路径/引号/退火偏离均登记；R2.2 附条件为发射前义务。同意进入 G2 smoke。
+
+VERDICT: PASS
