@@ -45,7 +45,7 @@
 | EXP-0081 | AUGALIGN-NWPU InternImage-T 全量(v2.2) | InternImage@a0a42b1 | 2026-11-21 | G1+G2 过,排队发射 |
 | EXP-0082 | AUGALIGN-WHU FastInst-D1 全量(v2.3 纯双翻转,dt2) | FastInst@1973fbc | 2026-11-22 | running：12:52 GPU0 发射(NUM_WORKERS=0 绕 d2v0.6 多进程 EOF) |
 | EXP-0083 | AUGALIGN-NWPU FastInst-D3 全量 | FastInst@092eac6 | 2026-11-21 | G1 PASS+smoke(管线级:数据/模型/损失有限/双翻转触发),发射门等用户命令 |
-| EXP-0084 | AUGALIGN-WHU EOMT 全量(v2.3,Lightning+DINOv2) | eomt@2babfa9 | 2026-11-21 | G1 PASS+smoke(管线级:数据/模型/损失有限/双翻转触发),发射门等用户命令 |
+| EXP-0084 | AUGALIGN-WHU EOMT 全量(v2.3,Lightning+DINOv2) | eomt@0dfcea2 | 2026-11-22 | running：13:0x GPU3 发射(Epoch 0)
 | EXP-0085 | AUGALIGN-NWPU EOMT 全量 | eomt@2babfa9 | 2026-11-21 | G1 PASS+smoke(管线级:数据/模型/损失有限/双翻转触发),发射门等用户命令 |
 | EXP-0086 | AUGALIGN-WHU EdgeCrafter-S 全量(v2.3,RT-DETR fork) | EdgeCrafter@1b74efe | 2026-11-21 | G1 PASS+smoke(管线级:数据/模型/损失有限/双翻转触发),发射门等用户命令 |
 | EXP-0087 | AUGALIGN-NWPU EdgeCrafter-S 全量 | EdgeCrafter@1b74efe | 2026-11-21 | G1 PASS+smoke(管线级:数据/模型/损失有限/双翻转触发),发射门等用户命令 |
