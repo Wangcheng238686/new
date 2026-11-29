@@ -49,3 +49,24 @@
 | EXP-0085 | AUGALIGN-NWPU EOMT 全量 | eomt@2babfa9 | 2026-11-21 | G1 PASS+smoke(管线级:数据/模型/损失有限/双翻转触发),发射门等用户命令 |
 | EXP-0086 | AUGALIGN-WHU EdgeCrafter-S 全量(v2.3,RT-DETR fork) | EdgeCrafter@1b74efe | 2026-11-21 | G1 PASS+smoke(管线级:数据/模型/损失有限/双翻转触发),发射门等用户命令 |
 | EXP-0087 | AUGALIGN-NWPU EdgeCrafter-S 全量 | EdgeCrafter@1b74efe | 2026-11-21 | G1 PASS+smoke(管线级:数据/模型/损失有限/双翻转触发),发射门等用户命令 |
+
+## CITYSAMPLE-SAT v1 增强+预算双对齐批（协议C，2026-11-29 立项；预注册 v1.1 + 独立复核 PASS）
+
+> 预注册 docs/evidence/citysample_v1_baseline_alignment_prereg_20261129.md；复核 docs/reviews/citysample_align_prelaunch_20261129.md（VERDICT: PASS）。
+> 合同=Ours 光度两项（几何全禁、512 原生）；预算=<50ep 补至 50ep（里程碑等比拉伸+fp16 登记偏差）、≥50ep 保持原配方。锚点 Ours S_t50 (0.7025/0.6673)。
+
+| EXP-ID | 内容 | 位置@commit | 日期 | 状态/注记 |
+|---|---|---|---|---|
+| EXP-0088 | CitySample Mask R-CNN minimal 50ep | mmdetection@86dcbe01 + citysample_align_20261129/cfg/maskrcnn_ep50.py | 2026-11-29 | G1+G2(8/8)过,发射 |
+| EXP-0089 | CitySample MS R-CNN minimal 50ep | 同上 cfg/msrcnn_ep50.py（clip_grad35 继承） | 2026-11-29 | 同上 |
+| EXP-0090 | CitySample HTC(w/o sem) minimal 50ep | 同上 cfg/htc_ep50.py | 2026-11-29 | 同上 |
+| EXP-0091 | CitySample CATNet minimal 50ep | CATNet@1973fbc 系 + cfg/catnet_ep50.py | 2026-11-29 | 同上 |
+| EXP-0092 | CitySample RSIISN minimal 50ep | RSIISN@378239c | 2026-11-29 | 新 mmdet2 光度模块 cs_minimal_aug_mm2 |
+| EXP-0093 | CitySample InternImage-T minimal 50ep | InternImage/detection@0e3b3a2 | 2026-11-29 | 首次接入本数据集 |
+| EXP-0094 | CitySample FastInst minimal 50ep | FastInst@8ae5990 | 2026-11-29 | 首次接入；MIN_SIZE_TEST=512 修正 |
+| EXP-0095 | CitySample EOMT minimal 50ep | eomt@73f30c3 | 2026-11-29 | 首次接入；png 桥+setup 覆写 |
+| EXP-0096 | CitySample YOLO11s minimal 重跑(100ep) | portable_sam2_explicit_coarse@<本次> train_yolo_citysample_minimal.py | 2026-11-29 | 旧 minimal 结果与 noaug 四位一致=patch 未生效,重跑 |
+| EXP-0097 | CitySample YOLO26s minimal(100ep) | 同上（CS_MODEL=yolo26s-seg.pt） | 2026-11-29 | 首跑 |
+| — | B 组续跑（配置未变）: RS4D(E34→800ep)/MaskDINO(21.4k→321.3k)/CondInst(25k→65.5k,优化器剥离副本§5.3) | RS4D/MaskDINO/AdelaiDet 无代码改动 | 2026-11-29 | 已在卡: 13:01/12:56/16:11 起 |
+| — | B 组池: Mask2Former fp16 续跑（bs4ai4 OOM 实测>29.5G，等批2ai8 决定或整卡） | — | 2026-11-29 | pool need 30 |
+| — | C 组复用: RTMDet(300ep 现成,stage2 惰性已核)/SOLOv2 test 0.2524(best@iter9999,误测归档) | — | 2026-11-29 | 直接进表 |

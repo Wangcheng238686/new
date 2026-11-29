@@ -83,8 +83,12 @@ for mj in glob.glob(os.path.join(od, 'metrics.json')):
             best_ap, best_iter = ap, d['iteration']
 if best_iter is None:
     sys.exit(1)
-cands = sorted(glob.glob(os.path.join(od, f'model_*{best_iter}.pth')))
-print(cands[-1] if cands else '')
+# 修复(11-29): f'model_*{best_iter}.pth' 的 * 会同时匹配 0009999/0059999 等前缀,
+# sorted 取尾会选中错误 ckpt(实测 best=9999 时选中了 59999)。改为零填充精确匹配。
+cands = glob.glob(os.path.join(od, f'model_{best_iter:07d}.pth'))
+if not cands:
+    cands = glob.glob(os.path.join(od, f'model_*{best_iter}.pth'))
+print(cands[0] if cands else '')
 PYEOF
 }
 

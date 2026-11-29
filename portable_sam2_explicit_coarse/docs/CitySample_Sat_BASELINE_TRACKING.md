@@ -336,3 +336,35 @@ CitySample 侧新脚本将按 `_citysample` 后缀另建（WHU 版保持原样�
 4. **训练时长预估**：train 2142 图 ≈ WHU 2943 的 73%，各方法墙钟约按 WHU 经验 ×0.73 折算。
 5. **日志/ckpt 新根**：不复用 `logs/baselines/`（WHU/NWPU 史迹保持只读），新开 `logs/baselines_citysample/` 与 `/data1/wangcheng/checkpoint/citysample_sat_baselines/`。
 6. 数据集 README 要求：`test 只用于最终评估`；划分不得重划；本归档不授予公开分发许可（论文使用需注意数据授权表述）。
+
+## 🚀 协议C：增强+预算双对齐（photometric-minimal + 50ep，2026-11-29 立项）
+
+> 预注册：`docs/evidence/citysample_v1_baseline_alignment_prereg_20261129.md`（v1.1 勘误含冒烟接线修正全记录）
+> 锚点：Ours S_t50（50ep/13,350 更新/暴露≈106,800；test bbox 0.7025 / segm 0.6673）。增强合同=Ours 光度两项（几何全禁）；预算规则=低于 50ep 补到 50ep（LR 里程碑等比拉伸+fp16），≥50ep 保持原配方。
+> 作业系统：`/data1/wangcheng/citysample_align_20261129/`（job 脚本/配置/冒烟证据），状态登记沿用 augalign_resume_20261125/monitor。
+
+### 臂清单与状态（11-29 16:20）
+
+| 组 | 臂 | 状态 |
+|---|---|---|
+| B 续跑 | RS4D（E34→800ep） | 🏃 GPU0 11-29 13:01 起 |
+| B 续跑 | MaskDINO（21.4k→321.3k iter） | 🏃 GPU1 11-29 12:56 起 |
+| B 续跑 | CondInst（25k→65.5k iter；优化器剥离副本续，§5.3） | 🏃 GPU2 11-29 16:11 起 |
+| B 池 | Mask2Former（18k→160.65k；fp16@bs4ai4 OOM 实测 >29.5G） | ⏳ pool need 30，等用户定批 2+累积 8 |
+| C 复用 | RTMDet（300ep minimal，test 0.5370/0.4437 已核验光度生效） | ✅ 直接进表 |
+| C 补测 | SOLOv2（65,519/65,520 跑满；best@iter9999 val 56.25 → test **segm 0.2524**，pred-id 复核 ✓；bbox 恒 0 属无框输出） | ✅ 出数（best_ckpt 通配 bug 已修，误测产物 test_out_WRONG59999_bak 归档） |
+| C 重跑 | YOLO11s（旧 minimal 与 noaug 四位一致→patch 未生效，100ep ~1h） | ⏳ 等复核 |
+| C 新 | YOLO26s（100ep，CS_MODEL 环境变量化） | ⏳ 等复核 |
+| A 待发射 | MaskRCNN/MSRCNN/HTC/CATNet（mmdet3 ep50 包装）+ RSIISN/InternImage（mmdet2 新配置）+ FastInst（新 mapper+注册）+ EOMT（新桥+光度模块） | ✅ 配置全就绪 + G1 逐键核对通过 + **冒烟 8/8 真通过**；等独立复核（子代理 5h 配额撞限，18:12 重置后重发）→ PASS 后 EXP-ID+commit+入队 |
+
+### 冒烟实测的显存峰值（增量，fp16）
+
+maskrcnn ~19G / msrcnn ~17.6G / htc ~20G / catnet ~21G / rsiisn ~22G / internimage ~15G / fastinst ~9G / eomt ~24G（绝对值含他人 17.9G 常驻）。
+
+### 新教训（全登记预注册 v1.1 §9）
+
+1. mmdet2 管线去掉 RandomFlip 会炸 Collect 的 flip 元数据 → `RandomFlip(flip_ratio=0.0)` 占位（零概率无几何）。
+2. FastInst/MaskDINO 类 base 继承的 MIN_SIZE_TEST 必须覆盖为 512（512 原生协议）。
+3. EOMT 写死 img_suffix=".jpg" → 子类覆写 setup() 用 .png。
+4. job 脚本一律绝对 config 路径或显式 cd；PYTHONPATH 必须含 mmdetection 仓根（cs_minimal_aug）。
+5. mmdet3 系 eval 行格式与 mmdet2 不同（Epoch(train) vs Epoch [1][...]），冒烟驱动的正则要兼容两者。
