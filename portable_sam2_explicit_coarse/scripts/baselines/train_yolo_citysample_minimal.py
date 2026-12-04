@@ -102,8 +102,9 @@ def main():
     epochs = int(os.environ.get('CS_EPOCHS', 100))
     batch = int(os.environ.get('CS_BATCH', 16))
     name = os.environ.get('CS_NAME', 'yolo11s_seg_citysample_v1_minimal')
+    model_pt = os.environ.get('CS_MODEL', '/home/wangcheng/project/new/yolo11s-seg.pt')
     print('[cs-minimal] patch installed, ultralytics', ultralytics.__version__)
-    m = YOLO('/home/wangcheng/project/new/yolo11s-seg.pt')
+    m = YOLO(model_pt)
     data_yaml = ('/data1/wangcheng/dataset/'
                  'CitySample_SatUAV_TrainMinimal_v1_20261021/yolo_seg/data.yaml')
     m.train(
